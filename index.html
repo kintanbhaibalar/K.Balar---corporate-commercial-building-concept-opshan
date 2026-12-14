@@ -75,9 +75,9 @@ footer{flex:0 0 auto;background:var(--light);color:var(--grey);font-size:11px;pa
     <div class="row" id="popts" style="display:none">
       <button id="pTop">Plan view</button><button id="p3d">3D plan</button><span class="sep"></span>
       <label class="tg"><input type="checkbox" id="oLabels" checked>Numbers</label>
-      <label class="tg"><input type="checkbox" id="oFit">Fit-out</label>
-      <label class="tg"><input type="checkbox" id="oFurn">Furniture</label>
-      <label class="tg"><input type="checkbox" id="oAct">Activity</label>
+      <label class="tg"><input type="checkbox" id="oFit" checked>Fit-out</label>
+      <label class="tg"><input type="checkbox" id="oFurn" checked>Furniture</label>
+      <label class="tg"><input type="checkbox" id="oAct" checked>Activity</label>
     </div>
     <div class="row" id="views"></div>
     <div class="row" id="opts">
@@ -309,8 +309,8 @@ function stepAnim(now){
 function clearOn(){ document.querySelectorAll('#views button.on').forEach(b=>b.classList.remove('on')); }
 
 // ---------------------------------------------------------------- state / options
-const opt = {people:true, cars:true, shadow:true, lines:true, dusk:false, spin:false, sun:25, labels:true, fit:false, furn:false, act:false};
-function hideMask(){ return (opt.people?0:2) | (opt.cars?0:4) | (opt.fit?0:16) | (opt.furn?0:32) | (opt.act?0:64); }
+const opt = {people:true, cars:true, shadow:true, lines:true, dusk:false, spin:false, sun:25, labels:true, fit:true, furn:true, act:true};
+function hideMask(){ return (opt.people?0:2) | (opt.cars?0:4) | (opt.fit?0:16) | (opt.furn?0:32) | (opt.act?0:64) | (opt.fit?128:0); }
 // ---------------------------------------------------------------- floor-plan 3D (dollhouse cut-away)
 const LVZ=[2,16,27,38,49,60,71,82];                       // floor levels (ft)
 const FLOORS=[['Exterior',null],['B3','B3'],['B2','B2'],['B1','B1'],['Ground','G'],['1st','1'],['2nd','2'],['3rd','3'],['4th','4'],['5th','5'],['6th','6'],['Terrace','T']];
@@ -359,14 +359,15 @@ function drawLabels(){
   const VP=lastVP, th=Math.tan(vfov()/2), Hh=r.height, Ww=r.width;
   for (const L of f.labels){
     const [txt,x,y,z,kind,size]=L;
+    if ((kind==='p'&&opt.fit)||(kind==='r'&&!opt.fit)) continue;
     const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12], cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13], w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
     if (w<=0.5) continue; const sx=(cx/w*0.5+0.5)*Ww, sy=(1-(cy/w*0.5+0.5))*Hh;
     if (sx<-60||sx>Ww+60||sy<-30||sy>Hh+30) continue;
-    const ft = kind==='u'?2.1*size : kind==='b'?1.3*size : 1.5*size;
+    const ft = (kind==='u'||kind==='p')?2.1*size : kind==='b'?1.3*size : kind==='r'?1.7*size : 1.5*size;
     let px = ft*Hh/(2*w*th); if (px<(kind==='b'?9:7)) continue; px=Math.min(px,34);
     lctx.font=(kind==='f'?'600 ':'700 ')+px.toFixed(1)+'px system-ui,Segoe UI,Roboto,sans-serif';
     lctx.lineWidth=Math.max(2,px*0.22); lctx.strokeStyle='rgba(255,255,255,.92)'; lctx.strokeText(txt,sx,sy);
-    lctx.fillStyle = kind==='u' ? '#0B2545' : kind==='b' ? '#2b3a4f' : '#5B6675'; lctx.fillText(txt,sx,sy);
+    lctx.fillStyle = (kind==='u'||kind==='p') ? '#0B2545' : kind==='r' ? '#7A5A12' : kind==='b' ? '#2b3a4f' : '#5B6675'; lctx.fillText(txt,sx,sy);
   }
 }
 const popEl=$('pop'); let popSel=-1;
